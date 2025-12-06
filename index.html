@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Contest 2025 Registration & Payment</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Body & background */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+  url('pexels-mary-taylor-5896684.jpg') no-repeat center center fixed;
+  background-size: cover;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Center container */
+.container {
+  background: rgba(255,255,255,0.95);
+  border-radius: 15px;
+  max-width: 580px;
+  width: 90%;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+  box-sizing: border-box;
+  overflow: visible; /* Desktop default */
+}
+
+/* Logo & heading */
+.logo { max-width: 120px; margin-bottom: 15px; }
+h1 { color: #2a4ba0; margin-bottom: 20px; font-size: 26px; }
+
+/* Inputs & selects */
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+/* Buttons */
+button {
+  background:#2a4ba0;
+  color:#fff;
+  padding:12px;
+  width:100%;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:15px;
+  font-weight:bold;
+}
+button:hover { background:#1e357a; }
+
+/* Message & footer */
+#message { margin-top: 15px; font-weight: bold; color: green; display:block; }
+.footer { margin-top: 15px; font-size: 14px; color:#555; }
+
+/* Button group */
+.button-group { margin-top: 20px; display:flex; justify-content:space-between; gap:10px; }
+.button-group button { width:48%; }
+
+/* -------- SCROLLING ONLY ON SMALL DEVICES -------- */
+@media (max-width: 768px), (max-height: 700px) {
+  body {
+    align-items: flex-start; /* allow top scrolling */
+    padding: 20px 0;
+  }
+  .container {
+    max-height: 95vh;
+    overflow-y: auto; /* enable vertical scroll */
+    padding: 20px;
+  }
+  h1 { font-size: 22px; }
+  input, select, button { font-size: 14px; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <img src="web-logo-1 (1).png" class="logo" alt="Logo">
+  <h1>Math Contest 2025 Registration.</h1>
+
+  <form id="contestForm">
+    <input type="text" name="studentName" placeholder="Learner's Full Name" required>
+    <select name="ageGroup" required>
+      <option value="">Select Age Group</option>
+      <option>4-6</option>
+      <option>7-9</option>
+      <option>9-12</option>
+      <option>12-15</option>
+      <option>15-20</option>
+    </select>
+    <input type="text" name="school" placeholder="School Name" required>
+    <input type="text" name="parentName" placeholder="Parent/Guardian Name" required>
+    <input type="tel" name="parentPhone" placeholder="Phone Number (Whatsapp)" required>
+    <input type="email" name="email" placeholder="Email (optional)">
+    <select name="hasDevice" required>
+      <option value="">Do you have any challenges we should consider?</option>
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+    <button type="submit">Submit Registration</button>
+  </form>
+
+  <div id="message" style="display:none;"></div>
+  <div class="button-group" style="display:none;" id="buttonsAfterReg">
+    <button id="payButton">Proceed to Pay</button>
+    <button id="homeButton">Home</button>
+  </div>
+
+  <div class="footer">Math Contest 2025 © All Rights Reserved</div>
+</div>
+
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeu2ohEhrh1XYpfc4ozZcWXpvZFUJnrteGG2a7QLXT-oAfJ2Q/formResponse";
+
+const ENTRY_IDS = {
+  studentName: "entry.1042150764",
+  ageGroup: "entry.1504148088",
+  school: "entry.945189926",
+  parentName: "entry.1783342045",
+  parentPhone: "entry.1433299409",
+  email: "entry.1232648681",
+  hasDevice: "entry.682692910"
+};
+
+const contestForm = document.getElementById("contestForm");
+const message = document.getElementById("message");
+const payButton = document.getElementById("payButton");
+const homeButton = document.getElementById("homeButton");
+const buttonsAfterReg = document.getElementById("buttonsAfterReg");
+
+let regDataGlobal = null;
+let regReference = null;
+
+// Submit registration
+contestForm.addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const regData = {
+    studentName: contestForm.studentName.value,
+    ageGroup: contestForm.ageGroup.value,
+    school: contestForm.school.value,
+    parentName: contestForm.parentName.value,
+    parentPhone: contestForm.parentPhone.value,
+    email: contestForm.email.value || "dschool@kids.co.ke",
+    hasDevice: contestForm.hasDevice.value
+  };
+
+  regReference = "MATH_" + Date.now();
+
+  const formData = new FormData();
+  for (const key in ENTRY_IDS) {
+    formData.append(ENTRY_IDS[key], regData[key]);
+  }
+
+  // Send to Google Form (ignore CORS)
+  fetch(GOOGLE_FORM_URL, { method: "POST", mode: "no-cors", body: formData })
+    .finally(() => {
+      message.style.display = "block";
+      message.textContent = "Submission successful! Proceed to payment.";
+      buttonsAfterReg.style.display = "flex";
+      regDataGlobal = regData;
+      contestForm.style.display = "none";
+    });
+});
+
+// Paystack payment
+payButton.addEventListener("click", function(){
+  if(!regDataGlobal) return;
+
+  const handler = PaystackPop.setup({
+    key: 'pk_live_5e7cfb4a0f506feaa72c2c3cf33c080c0d5e9b0c', // Your live key
+    email: 'dschool@kids.co.ke',
+    amount: 1000 * 100,
+    currency: "KES",
+    ref: regReference,
+    channels: ['card', 'bank', 'ussd', 'mobile_money'],
+    callback: function(response){
+      alert("Payment successful! Ref: " + response.reference);
+      window.location.reload();
+    },
+    onClose: function(){
+      alert("Payment cancelled.");
+    }
+  });
+
+  handler.openIframe();
+});
+
+// Home button
+homeButton.addEventListener("click", function(){
+  window.location.reload();
+});
+</script>
+
+</body>
+</html>
